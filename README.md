@@ -1,0 +1,1 @@
+# komponentowe_projekt
