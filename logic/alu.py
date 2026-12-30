@@ -1,4 +1,4 @@
-from nibble import NibbleValue
+from .nibble import NibbleValue
 
 
 def ALU(

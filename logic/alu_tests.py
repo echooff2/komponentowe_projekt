@@ -443,8 +443,8 @@ class TestArithmeticMode(TestCase):
 
 
 if __name__ == "__main__":
-    #a = NibbleValue(5)
-    #b = NibbleValue(3)
-    #out = (a - b).with_carry(1)
-    #print(out)
+    # a = NibbleValue(5)
+    # b = NibbleValue(3)
+    # out = (a - b).with_carry(1)
+    # print(out)
     unittest_main()
