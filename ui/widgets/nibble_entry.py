@@ -32,6 +32,7 @@ class NibbleEntry(tk.Frame):
             checkbutton.grid(row=1 if reversed_order else 3, column=i + 1)
 
         # synchronization
+        self._sync_lock = False
         self._entry_var.trace_add("write", self._update_checkbuttons)
         for var in self._checkbutton_vars:
             var.trace_add("write", self._update_entry)
@@ -42,16 +43,17 @@ class NibbleEntry(tk.Frame):
                 widget["state"] = "disabled"
 
     def get_value(self) -> int:
-        return int(self._entry_var.get())
+        text = self._entry_var.get()
+        if text == "" or not text.isdigit():
+            return 0
+
+        return min(15, max(0, int(text)))
 
     def set_value(self, value: int | str) -> None:
         self._entry_var.set(str(value))
 
     def add_callback(self, function: Callable) -> None:
         self._entry_var.trace_add("write", function)
-
-    def _get_entry_value(self) -> str:
-        return self._entry_var.get()
 
     def _get_checkbutton_value(self) -> int:
         value, power = 0, 16
@@ -60,17 +62,27 @@ class NibbleEntry(tk.Frame):
         return value
 
     def _update_entry(self, *_) -> None:
-        self._entry_var.set(str(self._get_checkbutton_value()))
-
-    def _update_checkbuttons(self, *_) -> None:
-        value = self._get_entry_value()
-        if not value.isdigit():
+        if self._sync_lock:
             return
 
-        value = int(value)
-        for checkbox_var in reversed(self._checkbutton_vars):
-            checkbox_var.set(value % 2 != 0)
-            value //= 2
+        self._sync_lock = True
+        try:
+            self._entry_var.set(str(self._get_checkbutton_value()))
+        finally:
+            self._sync_lock = False
+
+    def _update_checkbuttons(self, *_) -> None:
+        if self._sync_lock:
+            return
+
+        self._sync_lock = True
+        try:
+            value = self.get_value()
+            for checkbox_var in reversed(self._checkbutton_vars):
+                checkbox_var.set(value % 2 != 0)
+                value //= 2
+        finally:
+            self._sync_lock = False
 
 
 if __name__ == "__main__":
